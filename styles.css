@@ -1,0 +1,134 @@
+:root { 
+  --bg-dark: #07060c;
+  --bg-mid: #120b1f;
+  --accent-yellow: #ffec00;
+  --accent-red: #ff3d00;
+  --accent-soft: #ffd633;
+  --text-main: #fff4e6;
+  --border-glow: linear-gradient(135deg, #ffec00, #ff3d00);
+  --text-glow: 0 0 18px rgba(255,236,0,0.9);
+}
+
+/* ================= BODY ================= */
+body {
+  font-family: 'Share Tech', sans-serif;  /* primary font */
+  background: radial-gradient(circle at center, #000010, #000);
+  color: #0ff;
+  text-align: center;
+  margin: 0;
+  padding: 0;
+  font-size: 20px;      /* readable size */
+  line-height: 1.8;
+  letter-spacing: 0.5px;
+}
+
+/* ================= BUTTON ================= */
+.btn {
+  cursor: pointer;
+  border: none;
+  padding: 20px 40px;       /* default big buttons */
+  font-family: inherit;
+  font-size: 24px;
+  letter-spacing: 1.5px;
+  color: #fff;
+  background: #000;
+  border-radius: 14px;
+  margin: 10px;
+}
+
+/* ================= NEON TEXT ================= */
+.neon {
+  font-size: 32px;
+  line-height: 1.6;
+  text-shadow:
+    0 0 8px #0ff,
+    0 0 16px #0ff,
+    0 0 28px rgba(0,255,255,0.7);
+}
+
+
+
+/* Pulse the glow */
+@keyframes neonPulse {
+  0% {
+    box-shadow:
+      0 0 8px #0ff,
+      0 0 16px #0ff inset,
+      0 0 24px #00aaff inset;
+  }
+  50% {
+    box-shadow:
+      0 0 20px #0ff,
+      0 0 40px #0ff inset,
+      0 0 50px #00aaff inset;
+  }
+  100% {
+    box-shadow:
+      0 0 8px #0ff,
+      0 0 16px #0ff inset,
+      0 0 24px #00aaff inset;
+  }
+}
+
+
+
+/* ================= BORDER GLOW ================= */
+.border-glow {
+  position: relative;
+  border: 2px solid transparent;
+  border-radius: 14px;
+  padding: 18px;
+  margin: 14px 0;
+  background:
+    linear-gradient(#000, #000) padding-box,
+    linear-gradient(90deg, #00ffff, #00aaff, #00ffff) border-box;
+  animation: glowBorder 2.5s linear infinite;
+}
+
+/* ================= USER STATS ================= */
+.user-stats div {
+  font-size: 24px;                       
+  margin: 8px 0;                         
+  text-shadow: 0 0 14px rgba(0,255,255,0.9);  
+  font-family: 'Share Tech', sans-serif; 
+}
+
+/* ================= GLOW ANIMATION ================= */
+@keyframes glowBorder {
+  0% {
+    box-shadow:
+      0 0 8px #00ffff,
+      0 0 20px #00aaff;
+  }
+  50% {
+    box-shadow:
+      0 0 25px #00ffff,
+      0 0 50px #00aaff;
+  }
+  100% {
+    box-shadow:
+      0 0 8px #00ffff,
+      0 0 20px #00aaff;
+  }
+}
+
+/* ================= OTHER BUTTONS (DEFAULT) ================= */
+.stakeBtn, .withdrawBtn, .copyRef {
+  font-size: 17px;
+  padding: 12px 22px;
+  border-radius: 9.6px;
+  cursor: pointer;
+  text-transform: uppercase;
+  letter-spacing: 1.2px;
+  color: var(--text-main);
+  background: rgba(0,0,0,0.6);
+  border: 3.6px solid transparent;
+  border-image: var(--border-glow) 1;
+  box-shadow: 0 0 15px var(--accent-yellow), 0 0 30px var(--accent-red) inset;
+  font-family: "Audiowide", sans-serif;
+}
+
+.stakeBtn:hover, .withdrawBtn:hover, .copyRef:hover {
+  transform: translateY(-3px) scale(1.05);
+  box-shadow: 0 0 24px var(--accent-yellow), 0 0 36px var(--accent-red) inset;
+}

@@ -1,0 +1,476 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>POLSTALLION · Staking</title>
+
+<link rel="icon" type="image/png" href="logo.png" />
+<link href="https://fonts.googleapis.com/css2?family=Audiowide&display=swap" rel="stylesheet">
+
+<style>
+:root { 
+  --bg-dark: #07060c;
+  --bg-mid: #120b1f;
+  --accent-yellow: #ffec00;
+  --accent-red: #ff3d00;
+  --accent-soft: #ffd633;
+  --text-main: #fff4e6;
+  --border-glow: linear-gradient(135deg, #ffec00, #ff3d00);
+  --text-glow: 0 0 18px rgba(255,236,0,0.9);
+}
+
+/* GLOBAL */
+* {
+  box-sizing: border-box;
+  font-family: "Audiowide", sans-serif;
+  transition: all 0.3s ease;
+}
+
+body {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.8;
+  color: var(--text-main);
+  background:
+    radial-gradient(circle at top, #1a1133, transparent 60%),
+    radial-gradient(circle at bottom, #ffec001f, transparent 60%),
+    linear-gradient(180deg, var(--bg-dark), var(--bg-mid));
+  text-align: center;
+}
+
+/* HEADER */
+header.topbar {
+  padding: 24px 30px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 3.6px solid transparent;
+  border-image: var(--border-glow) 1;
+  backdrop-filter: blur(8px);
+}
+
+.brand {
+  font-size: 31px;
+  font-weight: 700;
+  letter-spacing: 2.4px;
+  background: var(--border-glow);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  text-shadow: var(--text-glow);
+}
+
+
+/* MAIN CARD */
+.center {
+  display: flex;
+  justify-content: center;
+  padding: 48px 18px;
+}
+
+.center-card {
+  max-width: 1200px;
+  width: 100%;
+  padding: 42px 33px;
+  border-radius: 17px;
+  background: rgba(255,255,255,0.08);
+  border: 3.6px solid transparent;
+  border-image: var(--border-glow) 1;
+  text-align: center;
+  backdrop-filter: blur(16px);
+  box-shadow: 0 0 24px rgba(255,236,0,0.5);
+}
+
+.center-card:hover {
+  box-shadow: 0 0 36px rgba(255,236,0,0.8), 0 0 30px rgba(255,61,0,0.5) inset;
+}
+
+/* LOGO */
+.logo {
+  width: 96px;
+  height: 96px;
+  margin-bottom: 21px;
+  border-radius: 50%;
+  box-shadow: 0 0 18px rgba(255,236,0,0.7), 0 0 36px rgba(255,61,0,0.4);
+  animation: pulse 2s infinite alternate;
+}
+
+@keyframes pulse {
+  0% { transform: scale(1); box-shadow: 0 0 15px rgba(255,236,0,0.5); }
+  100% { transform: scale(1.05); box-shadow: 0 0 30px rgba(255,61,0,0.7); }
+}
+
+/* TEXT */
+label {
+  font-size: 22px;
+  margin-bottom: 15px;
+  display: block;
+  color: var(--text-main);
+  text-shadow: var(--text-glow);
+  font-family: "Audiowide", sans-serif;
+}
+
+/* CONTRACT BALANCE */
+.contract-balance {
+  font-size: 22px;
+  margin-bottom: 21px;
+  text-shadow: var(--text-glow);
+}
+
+/* STAT LINES */
+.stat-line {
+  font-size: 18px;
+  margin-bottom: 11px;
+  text-shadow: 0 0 6px rgba(255,236,0,0.7);
+}
+
+/* INPUTS */
+input {
+  width: 100%;
+  font-size: 17px;
+  padding: 12px;
+  border-radius: 9.6px;
+  background: rgba(0,0,0,0.5);
+  border: 3.6px solid transparent;
+  border-image: var(--border-glow) 1;
+  color: var(--text-main);
+  text-align: center;
+  box-shadow: 0 0 12px rgba(255,236,0,0.5) inset;
+  font-family: "Audiowide", sans-serif;
+}
+
+input::placeholder {
+  color: rgba(255,244,230,0.6);
+}
+
+input:focus {
+  border-color: var(--accent-red);
+  box-shadow: 0 0 18px var(--accent-yellow), 0 0 30px var(--accent-red) inset;
+  outline: none;
+}
+
+/* BUTTONS */
+.btn {
+  font-size: 17px;
+  padding: 12px 22px;
+  border-radius: 9.6px;
+  cursor: pointer;
+  text-transform: uppercase;
+  letter-spacing: 1.2px;
+  color: var(--text-main);
+  background: rgba(0,0,0,0.6);
+  border: 3.6px solid transparent;
+  border-image: var(--border-glow) 1;
+  box-shadow: 0 0 15px var(--accent-yellow), 0 0 30px var(--accent-red) inset;
+  font-family: "Audiowide", sans-serif;
+}
+
+.btn:hover {
+  transform: translateY(-3px) scale(1.05);
+  box-shadow: 0 0 24px var(--accent-yellow), 0 0 36px var(--accent-red) inset;
+}
+
+/* USER STATS */
+.user-stats {
+  margin-top: 27px;
+  padding: 21px;
+  border-radius: 10.8px;
+  background: rgba(255,255,255,0.05);
+  border: 3.6px solid transparent;
+  border-image: var(--border-glow) 1;
+  box-shadow: 0 0 18px rgba(255,236,0,0.5);
+  font-family: "Audiowide", sans-serif;
+}
+
+.user-stats h3 {
+  font-size: 20px;
+  margin-bottom: 15px;
+  text-shadow: var(--text-glow);
+}
+
+/* WITHDRAW AREA */
+.withdraw-area {
+  margin-top: 33px;
+  display: flex;
+  gap: 15px;
+  justify-content: center;
+  align-items: center;
+}
+
+.withdraw-box {
+  padding: 18px;
+  border-radius: 9.6px;
+  background: rgba(255,255,255,0.06);
+  font-size: 18px;
+  color: var(--text-main);
+  border: 3.6px solid transparent;
+  border-image: var(--border-glow) 1;
+  box-shadow: 0 0 18px var(--accent-yellow);
+  font-family: "Audiowide", sans-serif;
+}
+
+.withdraw-box:hover {
+  box-shadow: 0 0 30px var(--accent-red), 0 0 36px var(--accent-yellow) inset;
+}
+
+/* REWARDS */
+.rewards {
+  margin-top: 42px;
+  padding-top: 27px;
+  border-top: 3.6px solid transparent;
+  border-image: var(--border-glow) 1;
+  text-align: center;
+  font-family: "Audiowide", sans-serif;
+}
+
+.rewards h3 {
+  font-size: 23px;
+  margin-bottom: 18px;
+  text-shadow: var(--text-glow);
+}
+
+.rewards ul {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+}
+
+.rewards li {
+  font-size: 17px;
+  padding: 10px 17px;
+  border-radius: 8.4px;
+  border: 3.6px solid transparent;
+  border-image: var(--border-glow) 1;
+  background: rgba(0,0,0,0.5);
+  box-shadow: 0 0 15px var(--accent-red);
+  width: 500px;
+  text-align: center;
+}
+
+.rewards li:hover {
+  transform: scale(1.05);
+  box-shadow: 0 0 27px var(--accent-yellow), 0 0 36px var(--accent-red) inset;
+}
+
+/* FOOTER */
+footer {
+  margin-top: 48px;
+  font-family: "Audiowide", sans-serif;
+}
+
+footer p {
+  font-size: 13px;
+  opacity: 0.85;
+  text-shadow: 0 0 6px var(--accent-yellow);
+}
+
+/* MOBILE */
+@media (max-width: 600px) {
+  .brand { font-size: 23px; }
+  .center-card { padding: 24px 15px; }
+  .withdraw-area { flex-direction: column; }
+  .rewards li { width: 100%; }
+}
+
+/* Footer icons */
+.footer-links img {
+  height: 24px;
+  width: auto;
+  margin: 0 6px;
+  transition: transform 0.3s;
+}
+
+.footer-links img:hover {
+  transform: scale(1.2);
+}
+
+.matic-icon {
+  border-radius: 8px;
+}
+
+/* ================= CONNECT WALLET BUTTON EFFECT ================= */
+#connectBtn {
+  font-size: 14px !important;
+  padding: 10px 22px !important;
+  border-radius: 12px !important;
+  letter-spacing: 0.5px !important;
+
+  background: #ffffff;                  /* dark background */
+  color: #fcfbfb !important;         /* starting red text */
+  font-weight: 700;
+  cursor: pointer;
+
+  border: 2px solid transparent;
+  box-shadow:
+    0 0 8px #ff3d00,
+    0 0 16px #2d2c2a inset,
+    0 0 24px #ffec00 inset;
+
+  text-shadow:
+    0 0 4px #ff3d00,
+    0 0 8px #1b1b1b,
+    0 0 16px #ffec00;
+
+  animation: blinkGlowRed 1s infinite alternate, neonPulseRed 2s infinite alternate;
+}
+
+/* Blink text color: red → yellow */
+@keyframes blinkGlowRed {
+  0%, 50%, 100% { color: #ff3d00; }   /* red */
+  25%, 75% { color: #ffec00; }        /* yellow */
+}
+
+/* Pulse the glow for red/yellow neon */
+@keyframes neonPulseRed {
+  0% {
+    box-shadow:
+      0 0 8px #ff3d00,
+      0 0 16px #ff8c00 inset,
+      0 0 24px #ffec00 inset;
+  }
+  50% {
+    box-shadow:
+      0 0 20px #ff3d00,
+      0 0 40px #ff8c00 inset,
+      0 0 50px #ffec00 inset;
+  }
+  100% {
+    box-shadow:
+      0 0 8px #ff3d00,
+      0 0 16px #ff8c00 inset,
+      0 0 24px #ffec00 inset;
+  }
+}
+
+/* Hover effect */
+#connectBtn:hover {
+  transform: scale(1.05);
+  box-shadow:
+    0 0 30px #ff3d00,
+    0 0 50px #ff8c00 inset,
+    0 0 40px #ffec00 inset;
+}
+
+</style>
+
+<script src="https://cdn.jsdelivr.net/npm/web3@latest/dist/web3.min.js"></script>
+</head>
+
+<body>
+  <div class="page">
+    <header class="topbar">
+      <div class="brand">POLSTALLION</div>
+      <div class="controls">
+        <button id="connectBtn">Connect Wallet</button>
+        <div id="walletShort"> </div>
+      </div>
+    </header>
+
+    <main class="center">
+      <div class="center-card">
+        <img src="logo.png" class="logo" alt="Logo" />
+
+        <div style="margin-bottom:15px;">Wallet Balance: <span id="balance">-- POL</span></div>
+        
+        <div class="user-stats">
+          <h3>Global Statistics</h3>
+            <div>Total Staked: <span id="totalStakedContract">-- POL</span></div>
+            <div>Total Ref Bonus: <span id="totalRefBonusContract">-- POL</span></div>
+            <div>Total Users: <span id="totalUsersContract">--</span></div>
+        </div>
+
+        <div class="user-stats">
+          <h3>Your Statistics</h3>
+          <div class="stat-line">Total Stake: <span id="totalDeposits">0 POL</span></div>
+          <div class="stat-line">Total Withdrawn: <span id="totalWithdrawn">0 POL</span></div>
+        </div>
+
+        <div class="stake-area">
+          <label>5% DAILY RETURN</label>
+          <div style="display:flex; gap:10px; margin-top:15px;">
+            <input id="stakeAmount" type="number" min="1" placeholder="Amount (POL)" />
+            <button id="stakeBtn" class="btn glow-border">Stake</button>
+          </div>
+        </div>
+
+        <div style="margin-top:25px;">
+          <input id="refLink" readonly placeholder="Your referral link will appear here" />
+          <button id="copyRef" class="btn glow-border" style="margin-top:10px;">Copy Referral Link</button>
+        </div>
+
+        <div class="withdraw-area">
+          <div class="withdraw-box">
+            <div>Withdrawable</div>
+            <div id="withdrawable">0 POL</div>
+          </div>
+          <button id="withdrawBtn" class="btn glow-border">Withdraw</button>
+        </div>
+
+        <div class="rewards">
+          <h3>Your Rewards by Levels:</h3>
+          <ul>
+              Level 1 (7%), Level 2 (5%), Level 3 (3%),<ul> Level 4 (2%), Level 5 (1%), Level 6 (1%),<ul> Level 7 (1%), Level 8 (1%), Level 9 (1%), <ul> Level 10 (1%)
+              <ul>
+            <ul>
+            <li>Level 1  – 0 POL</li>
+            <li>Level 2  – 0 POL</li>
+            <li>Level 3  – 0 POL</li>
+            <li>Level 4  – 0 POL</li>
+            <li>Level 5  – 0 POL</li>
+            <li>Level 6  – 0 POL</li>
+            <li>Level 7  – 0 POL</li>
+            <li>Level 8  – 0 POL</li>
+            <li>Level 9  – 0 POL</li>
+            <li>Level 10  – 0 POL</li>
+          </ul>
+        </div>
+<!-- FAQ SECTION -->
+<div class="faq-section" style="margin-top:40px; text-align:left; max-width:700px; margin-left:auto; margin-right:auto;">
+  <h3 style="text-align:center; text-shadow: var(--text-glow);">FAQ</h3>
+  
+  <div class="faq-item">
+    <strong>Q1: How do I stake POL tokens?</strong>
+    <p>A: Enter the amount of POL you want to stake in the input field above and click the "Stake" button. Make sure your wallet is connected.</p>
+  </div>
+  
+  <div class="faq-item">
+    <strong>Q2: How can I withdraw my rewards?</strong>
+    <p>A: Click the "Withdraw" button in the Withdraw area. Your available rewards will be sent directly to your connected wallet.</p>
+  </div>
+  
+  <div class="faq-item">
+    <strong>Q3: How does the referral program work?</strong>
+    <p>A: Share your referral link. You earn rewards when someone stakes using your link. Rewards are distributed by level (Level 1–10) as shown in your statistics.</p>
+  </div>
+  
+  <div class="faq-item">
+    <strong>Q4: What is the daily return?</strong>
+    <p>A: The staking platform offers a 5% daily return on your staked POL. Returns are automatically added to your withdrawable balance.</p>
+  </div>
+  
+  <div class="faq-item">
+    <strong>Q5: Is my staked POL safe?</strong>
+    <p>A: The platform is decentralized, transparent, safe and funds are stored in smart contracts. Always double-check your wallet connection before staking.</p>
+  </div>
+</div>
+
+<!-- FOOTER -->
+        <footer>
+          <div class="footer-links">
+            <a href="https://t.me/polstallion" target="_blank"><img src="1.svg" alt="Telegram"></a>
+            <a href="https://polygonscan.com/address/0x0a19288708eb4688683ab87afbe88fed346662b8" target="_blank"><img src="matic.png" alt="Contract"></a>
+          </div>
+          <p>© 2026 POLSTALLION· All rights reserved.</p>
+        </footer>
+
+      </div>
+    </main>
+  </div>
+
+  <script src="abi.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
