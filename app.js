@@ -37,6 +37,31 @@ function setText(el, text) {
 }
 
 // =============================
+// HELPER: GAS BUFFER (BigInt SAFE)
+// =============================
+function addGasBuffer(gas) {
+  const g = BigInt(gas);
+  return (g * 13n / 10n).toString(); // +30%
+}
+
+// =============================
+// HELPER: EIP-1559 GAS (Polygon Safe)
+// =============================
+async function getEIP1559Gas(web3) {
+  const block = await web3.eth.getBlock("pending");
+
+  const baseFee = BigInt(block.baseFeePerGas);
+  const priorityFee = BigInt(web3.utils.toWei("32.5", "gwei"));
+
+  const maxFee = baseFee * 2n + priorityFee;
+
+  return {
+    maxFeePerGas: maxFee.toString(),
+    maxPriorityFeePerGas: priorityFee.toString()
+  };
+}
+
+// =============================
 // CONNECT WALLET
 // =============================
 if (connectBtn) {
@@ -59,7 +84,6 @@ if (connectBtn) {
       setText(walletShort, `${userAccount.slice(0, 6)}...${userAccount.slice(-4)}`);
       await updateUI();
 
-      // Auto refresh when account changes
       window.ethereum.on("accountsChanged", async (acc) => {
         userAccount = acc[0];
         setText(walletShort, `${userAccount.slice(0, 6)}...${userAccount.slice(-4)}`);
@@ -73,7 +97,7 @@ if (connectBtn) {
 }
 
 // =============================
-// STAKE / INVEST
+// STAKE / INVEST (FINAL FIXED)
 // =============================
 if (stakeBtn) {
   stakeBtn.addEventListener("click", async () => {
@@ -82,23 +106,28 @@ if (stakeBtn) {
     const amount = parseFloat(stakeAmount.value);
     if (isNaN(amount) || amount <= 0) return alert("Enter a valid amount (≥ 1 POL).");
 
-    // Referral address
     let ref = new URLSearchParams(window.location.search).get("ref");
     if (!ref || !web3.utils.isAddress(ref)) {
-      ref = "0x3157Ba699A92513dd592d4fCD5f7021555D123D0"; // default ref
+      ref = "0x3157Ba699A92513dd592d4fCD5f7021555D123D0";
     }
 
     const valueWei = web3.utils.toWei(amount.toString(), "ether");
-    const gasLimit = 500000;
-    const gasPrice = await web3.eth.getGasPrice();
 
     try {
+      const gasEstimate = await contract.methods.invest(ref).estimateGas({
+        from: userAccount,
+        value: valueWei
+      });
+
+      const gasParams = await getEIP1559Gas(web3);
+
       await contract.methods.invest(ref).send({
         from: userAccount,
         value: valueWei,
-        gas: gasLimit,
-        gasPrice,
+        gas: addGasBuffer(gasEstimate),
+        ...gasParams
       });
+
       alert("Stake successful!");
       await updateUI();
     } catch (err) {
@@ -109,21 +138,25 @@ if (stakeBtn) {
 }
 
 // =============================
-// WITHDRAW
+// WITHDRAW (FINAL FIXED)
 // =============================
 if (withdrawBtn) {
   withdrawBtn.addEventListener("click", async () => {
     if (!contract || !userAccount) return alert("Connect your wallet first.");
 
-    const gasLimit = 500000;
-    const gasPrice = await web3.eth.getGasPrice();
-
     try {
+      const gasEstimate = await contract.methods.withdraw().estimateGas({
+        from: userAccount
+      });
+
+      const gasParams = await getEIP1559Gas(web3);
+
       await contract.methods.withdraw().send({
         from: userAccount,
-        gas: gasLimit,
-        gasPrice,
+        gas: addGasBuffer(gasEstimate),
+        ...gasParams
       });
+
       alert("Withdraw successful!");
       await updateUI();
     } catch (err) {
@@ -151,48 +184,35 @@ async function updateUI() {
   if (!web3 || !contract || !userAccount) return;
 
   try {
-    // Helper to format numbers with commas + 2 decimals
-    const formatNumber = (num) => Number(num).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const formatNumber = (num) =>
+      Number(num).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
-    // Wallet balance
     const bal = await web3.eth.getBalance(userAccount);
     setText(balanceEl, `${formatNumber(web3.utils.fromWei(bal, "ether"))} POL`);
 
-    // Contract balance
     const contractBal = await contract.methods.msgvalue().call();
     setText(contractBalanceEl, `${formatNumber(web3.utils.fromWei(contractBal, "ether"))} POL`);
 
-    // Withdrawable
     const withdrawable = await contract.methods.getUserAvailable(userAccount).call();
     setText(withdrawableEl, `${formatNumber(web3.utils.fromWei(withdrawable, "ether"))} POL`);
 
-    // Global Total Staked
     const totalStaked = await contract.methods.totalStaked().call();
     setText(totalStakedEl, `${formatNumber(web3.utils.fromWei(totalStaked, "ether"))} POL`);
 
-    // User Total Deposits
     const totalDeposits = await contract.methods.getUserTotalDeposits(userAccount).call();
     setText(totalDepositsEl, `${formatNumber(web3.utils.fromWei(totalDeposits, "ether"))} POL`);
 
-    // User Total Withdrawn
     const totalWithdrawn = await contract.methods.getUserTotalWithdrawn(userAccount).call();
     setText(totalWithdrawnEl, `${formatNumber(web3.utils.fromWei(totalWithdrawn, "ether"))} POL`);
 
-    // Referral Link
     const base = window.location.origin + window.location.pathname;
     refLink.value = `${base}?ref=${userAccount}`;
 
-    // =============================
-    // Contract Info
-    // =============================
     const contractInfo = await contract.methods.getContractInfo().call();
     setText(totalStakedContractEl, `${formatNumber(web3.utils.fromWei(contractInfo[0], "ether"))} POL`);
     setText(totalRefBonusContractEl, `${formatNumber(web3.utils.fromWei(contractInfo[1], "ether"))} POL`);
-    setText(totalUsersContractEl, Number(contractInfo[2]).toLocaleString()); // integer count, comma formatted
+    setText(totalUsersContractEl, Number(contractInfo[2]).toLocaleString());
 
-    // =============================
-    // User Downline Counts & Referral Bonuses by Level
-    // =============================
     const downlinesObj = await contract.methods.getUserDownlineCount(userAccount).call();
     const bonusesObj = await contract.methods.getUserReferralTotalBonus(userAccount).call();
 
@@ -202,7 +222,8 @@ async function updateUI() {
     const rewardsList = document.querySelectorAll(".rewards ul li");
     downlines.forEach((count, i) => {
       if (rewardsList[i]) {
-        rewardsList[i].innerText = `Level ${i + 1} – ${count.toLocaleString()} downlines / ${formatNumber(bonuses[i])} POL`;
+        rewardsList[i].innerText =
+          `Level ${i + 1} – ${count.toLocaleString()} downlines / ${formatNumber(bonuses[i])} POL`;
       }
     });
 
@@ -210,4 +231,3 @@ async function updateUI() {
     console.error("updateUI failed:", err);
   }
 }
-
